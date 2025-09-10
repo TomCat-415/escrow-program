@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escrow Program Interface</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .section h2 {
+            color: #ffd700;
+            margin-top: 0;
+            border-bottom: 2px solid #ffd700;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        button {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .status {
+            background: rgba(0, 255, 0, 0.2);
+            border: 1px solid #00ff00;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .error {
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid #ff0000;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .info {
+            background: rgba(0, 123, 255, 0.2);
+            border: 1px solid #007bff;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .code {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Escrow Program Interface</h1>
+        
+        <div class="section">
+            <h2>📋 Program Information</h2>
+            <div class="info">
+                <strong>Program ID:</strong> <span id="programId">Dc14AQ1aku25R466XoJAy23viYC6r8npqNn7M9x777a2</span><br>
+                <strong>Status:</strong> <span id="programStatus">Ready to Deploy</span><br>
+                <strong>Network:</strong> <span id="network">Local/Devnet</span>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="section">
+                <h2>🔧 Initialize Escrow</h2>
+                <div class="form-group">
+                    <label for="makerKey">Maker Public Key:</label>
+                    <input type="text" id="makerKey" placeholder="Enter maker's public key">
+                </div>
+                <div class="form-group">
+                    <label for="takerKey">Taker Public Key:</label>
+                    <input type="text" id="takerKey" placeholder="Enter taker's public key">
+                </div>
+                <div class="form-group">
+                    <label for="mintKey">Token Mint:</label>
+                    <input type="text" id="mintKey" placeholder="Enter token mint address">
+                </div>
+                <div class="form-group">
+                    <label for="amount">Amount:</label>
+                    <input type="number" id="amount" placeholder="Enter token amount">
+                </div>
+                <div class="form-group">
+                    <label for="expiresAt">Expires At (Unix timestamp, 0 = never):</label>
+                    <input type="number" id="expiresAt" value="0" placeholder="0">
+                </div>
+                <button onclick="initializeEscrow()">Initialize Escrow</button>
+            </div>
+
+            <div class="section">
+                <h2>🎁 Release Escrow</h2>
+                <div class="form-group">
+                    <label for="releaseMakerKey">Maker Public Key:</label>
+                    <input type="text" id="releaseMakerKey" placeholder="Enter maker's public key">
+                </div>
+                <div class="form-group">
+                    <label for="releaseTakerKey">Taker Public Key:</label>
+                    <input type="text" id="releaseTakerKey" placeholder="Enter taker's public key">
+                </div>
+                <div class="form-group">
+                    <label for="releaseMintKey">Token Mint:</label>
+                    <input type="text" id="releaseMintKey" placeholder="Enter token mint address">
+                </div>
+                <button onclick="releaseEscrow()">Release Escrow</button>
+            </div>
+
+            <div class="section">
+                <h2>❌ Cancel Escrow</h2>
+                <div class="form-group">
+                    <label for="cancelMakerKey">Maker Public Key:</label>
+                    <input type="text" id="cancelMakerKey" placeholder="Enter maker's public key">
+                </div>
+                <div class="form-group">
+                    <label for="cancelTakerKey">Taker Public Key:</label>
+                    <input type="text" id="cancelTakerKey" placeholder="Enter taker's public key">
+                </div>
+                <div class="form-group">
+                    <label for="cancelMintKey">Token Mint:</label>
+                    <input type="text" id="cancelMintKey" placeholder="Enter token mint address">
+                </div>
+                <button onclick="cancelEscrow()">Cancel Escrow</button>
+            </div>
+
+            <div class="section">
+                <h2>🔍 Query Escrow</h2>
+                <div class="form-group">
+                    <label for="queryMakerKey">Maker Public Key:</label>
+                    <input type="text" id="queryMakerKey" placeholder="Enter maker's public key">
+                </div>
+                <div class="form-group">
+                    <label for="queryTakerKey">Taker Public Key:</label>
+                    <input type="text" id="queryTakerKey" placeholder="Enter taker's public key">
+                </div>
+                <button onclick="queryEscrow()">Query Escrow</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 Transaction Log</h2>
+            <div id="transactionLog" class="code">
+                <div>Ready to process transactions...</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔗 Quick Links</h2>
+            <button onclick="openExplorer()">View on Solana Explorer</button>
+            <button onclick="copyProgramId()">Copy Program ID</button>
+            <button onclick="generateKeypairs()">Generate Test Keypairs</button>
+        </div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('transactionLog');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.innerHTML = `[${timestamp}] ${message}`;
+            logEntry.style.color = type === 'error' ? '#ff6b6b' : type === 'success' ? '#51cf66' : '#74c0fc';
+            logDiv.appendChild(logEntry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function initializeEscrow() {
+            const makerKey = document.getElementById('makerKey').value;
+            const takerKey = document.getElementById('takerKey').value;
+            const mintKey = document.getElementById('mintKey').value;
+            const amount = document.getElementById('amount').value;
+            const expiresAt = document.getElementById('expiresAt').value;
+
+            if (!makerKey || !takerKey || !mintKey || !amount) {
+                log('❌ Please fill in all required fields', 'error');
+                return;
+            }
+
+            log(`🚀 Initializing escrow: ${amount} tokens from ${makerKey} to ${takerKey}`);
+            log(`📝 Instruction: initialize(amount: ${amount}, expires_at: ${expiresAt})`);
+            log('✅ This would call the initialize instruction on your deployed program', 'success');
+        }
+
+        function releaseEscrow() {
+            const makerKey = document.getElementById('releaseMakerKey').value;
+            const takerKey = document.getElementById('releaseTakerKey').value;
+            const mintKey = document.getElementById('releaseMintKey').value;
+
+            if (!makerKey || !takerKey || !mintKey) {
+                log('❌ Please fill in all required fields', 'error');
+                return;
+            }
+
+            log(`🎁 Releasing escrow from ${makerKey} to ${takerKey}`);
+            log('📝 Instruction: release()');
+            log('✅ This would call the release instruction on your deployed program', 'success');
+        }
+
+        function cancelEscrow() {
+            const makerKey = document.getElementById('cancelMakerKey').value;
+            const takerKey = document.getElementById('cancelTakerKey').value;
+            const mintKey = document.getElementById('cancelMintKey').value;
+
+            if (!makerKey || !takerKey || !mintKey) {
+                log('❌ Please fill in all required fields', 'error');
+                return;
+            }
+
+            log(`❌ Cancelling escrow from ${makerKey} to ${takerKey}`);
+            log('📝 Instruction: cancel()');
+            log('✅ This would call the cancel instruction on your deployed program', 'success');
+        }
+
+        function queryEscrow() {
+            const makerKey = document.getElementById('queryMakerKey').value;
+            const takerKey = document.getElementById('queryTakerKey').value;
+
+            if (!makerKey || !takerKey) {
+                log('❌ Please fill in all required fields', 'error');
+                return;
+            }
+
+            log(`🔍 Querying escrow between ${makerKey} and ${takerKey}`);
+            log('📝 This would fetch the escrow account data from the blockchain');
+            log('✅ Escrow account data would be displayed here', 'success');
+        }
+
+        function openExplorer() {
+            const programId = document.getElementById('programId').textContent;
+            const url = `https://explorer.solana.com/address/${programId}?cluster=devnet`;
+            window.open(url, '_blank');
+            log(`🔗 Opened Solana Explorer for program: ${programId}`);
+        }
+
+        function copyProgramId() {
+            const programId = document.getElementById('programId').textContent;
+            navigator.clipboard.writeText(programId).then(() => {
+                log('📋 Program ID copied to clipboard!', 'success');
+            });
+        }
+
+        function generateKeypairs() {
+            // Generate mock keypairs for demo
+            const makerKey = 'Maker' + Math.random().toString(36).substr(2, 9);
+            const takerKey = 'Taker' + Math.random().toString(36).substr(2, 9);
+            
+            document.getElementById('makerKey').value = makerKey;
+            document.getElementById('takerKey').value = takerKey;
+            document.getElementById('releaseMakerKey').value = makerKey;
+            document.getElementById('releaseTakerKey').value = takerKey;
+            document.getElementById('cancelMakerKey').value = makerKey;
+            document.getElementById('cancelTakerKey').value = takerKey;
+            document.getElementById('queryMakerKey').value = makerKey;
+            document.getElementById('queryTakerKey').value = takerKey;
+            
+            log('🎲 Generated test keypairs for demo', 'success');
+        }
+
+        // Initialize
+        log('🎯 Escrow Program Interface Loaded');
+        log('📋 Program ID: Dc14AQ1aku25R466XoJAy23viYC6r8npqNn7M9x777a2');
+        log('🚀 Ready to interact with your deployed escrow program!');
+    </script>
+</body>
+</html>

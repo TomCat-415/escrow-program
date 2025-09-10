@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# Rust
+/target
+**/*.rs.bk
+
+# Anchor
+.anchor
+**/target
+.mpl-cache
+
+# Node
+node_modules
+dist
+build
+.next
+.env
+.env.*
+coverage
+
+# Typescript cache
+*.tsbuildinfo
